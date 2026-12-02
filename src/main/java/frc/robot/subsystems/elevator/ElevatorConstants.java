@@ -14,7 +14,9 @@ public final class ElevatorConstants {
 
     public static final int MOTOR_ID = 15;
     public static final int FOLLOWER_ID = 16;
+    public static final int FOLLOWER2_ID = 17;
     public static final MotorAlignmentValue FOLLOWER_OPPOSE = MotorAlignmentValue.Opposed;
+    public static final MotorAlignmentValue FOLLOWER2_OPPOSE = MotorAlignmentValue.Opposed;
     public static final String CANBUS = TunerConstants.kCANBus.getName();
     public static final int HALL_EFFECT_CHANNEL = 0;
 

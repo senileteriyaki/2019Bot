@@ -11,6 +11,7 @@ import frc.robot.devices.halleffect.HallEffectConfig;
 import frc.robot.devices.motor.Motor;
 import frc.robot.devices.motor.MotorConfig;
 import frc.robot.subsystems.SubsystemBase;
+import frc.robot.subsystems.elevator.Elevator2d;
 import frc.robot.util.Util;
 
 import org.littletonrobotics.junction.Logger;
@@ -65,6 +66,7 @@ public class Elevator extends SubsystemBase<Elevator.Command> {
         MotorConfig config = new MotorConfig(MOTOR_ID)
                 .withCanbus(CANBUS)
                 .withFollower(FOLLOWER_ID, FOLLOWER_OPPOSE)
+                .withFollower(FOLLOWER2_ID, FOLLOWER2_OPPOSE)
                 .withInverted(INVERTED)
                 .withBrake(BRAKE)
                 .withSupplyCurrentLimit(SUPPLY_CURRENT_LIMIT_A)
