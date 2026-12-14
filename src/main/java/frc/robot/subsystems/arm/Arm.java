@@ -25,15 +25,18 @@ public class Arm extends SubsystemBase<Arm.Command>{
     }
 
     private static Arm instance;
-    private final Motor armDrivingMotor_2;
-    private final MotorConfig armDrivingMotorConfig;
+    private final Motor shoulderMotor;
+    private final Motor wristMotor;
+    private final MotorConfig shoulderConfig;
+    private final MotorConfig wristConfig;
 
-    private double targetAngle_deg = STOW_ANGLE_deg;
+    private double wristTarget_deg = WRIST_STOW;
+    private double shoulderTarget_deg = SHOULDER_STOW;
     private double targetVolts = IDLE_VOLTS;
 
-    private final Arm2d measured2d = new Arm2d(scope() + "/Measured2d", VISUAL_LENGTH_m,
+    //private final Arm2d measured2d = new Arm2d(scope() + "/Measured2d", VISUAL_LENGTH_m,
             new Color8Bit(MEASURED_COLOR_RED, MEASURED_COLOR_GREEN, MEASURED_COLOR_BLUE));
-    private final Arm2d setpoint2d = new Arm2d(scope() + "/Setpoint2d", VISUAL_LENGTH_m,
+    //private final Arm2d setpoint2d = new Arm2d(scope() + "/Setpoint2d", VISUAL_LENGTH_m,
             new Color8Bit(SETPOINT_COLOR_RED, SETPOINT_COLOR_GREEN, SETPOINT_COLOR_BLUE));
 
     public static Arm getInstance() {
@@ -44,42 +47,62 @@ public class Arm extends SubsystemBase<Arm.Command>{
         return instance;
     }
 
-    public Arm() {
+    private Arm() {
         super("Arm");
-        this.armDrivingMotorConfig = new MotorConfig(MOTOR_ID)
+
+        MotorConfig shoulderConfig = new MotorConfig(SHOULDER_MOTOR_ID)
                 .withCanbus(CANBUS)
-                .withFollower(FOLLOWER_ID, FOLLOWER_ALIGNMENT)
-                .withInverted(INVERTED)
+                .withInverted(SHOULDER_INVERTED)
                 .withBrake(BRAKE)
                 .withSupplyCurrentLimit(SUPPLY_CURRENT_LIMIT_A)
-                .withFoc(FOC_ENABLED)
-                .withSensorToMechanismRatio(SENSOR_TO_MECHANISM_RATIO)
+                .withSensorToMechanismRatio(SHOULDER_GEAR_RATIO)
+                .withMeasurementUnit(MotorConfig.MeasurementUnit.ROTATIONS)
+                .withFFGains(SHOULDER_kS, SHOULDER_kV, SHOULDER_kA, SHOULDER_kG)
+                .withPIDGains(SHOULDER_kP, SHOULDER_kI, SHOULDER_kD, SHOULDER_GRAVITY)
+                .withMotionMagic(
+                        SHOULDER_MM_CRUISE_VELOCITY_RPS,
+                        SHOULDER_MM_ACCELERATION_RPS2,
+                        SHOULDER_MM_JERK_RPS3)
+                .withSim(SHOULDER_SIM_MOTOR, SHOULDER_GEAR_RATIO, SHOULDER_SIM_MOI);
 
-                .withPIDGains(kP, kI, kD, GRAVITY_TYPE)
-                .withFFGains(kS, kV, kA, kG)
-                .withMotionMagic(MM_CRUISE_VELOCITY_degps, MM_ACCELERATION_degps2, MM_JERK_degps3)
-                .withSim(SIM_MOTOR, SIM_GEARING, SIM_MOI_kgm2)
-                .withMeasurementUnit(MEASUREMENT_UNIT);
+        MotorConfig wristConfig = new MotorConfig(WRIST_MOTOR_ID)
+                .withCanbus(CANBUS)
+                .withInverted(WRIST_INVERTED)
+                .withBrake(BRAKE)
+                .withSupplyCurrentLimit(SUPPLY_CURRENT_LIMIT_A)
+                .withSensorToMechanismRatio(WRIST_GEAR_RATIO)
+                .withMeasurementUnit(MotorConfig.MeasurementUnit.ROTATIONS)
+                .withFFGains(WRIST_kS, WRIST_kV, WRIST_kA, WRIST_kG)
+                .withPIDGains(WRIST_kP, WRIST_kI, WRIST_kD, WRIST_GRAVITY)
+                .withMotionMagic(
+                        WRIST_MM_CRUISE_VELOCITY_RPS,
+                        WRIST_MM_ACCELERATION_RPS2,
+                        WRIST_MM_JERK_RPS3)
+                .withSim(WRIST_SIM_MOTOR, WRIST_GEAR_RATIO, WRIST_SIM_MOI);
 
-        this.armDrivingMotor_2 = new Motor("ArmMotorPair", scope(), this.armDrivingMotorConfig);
+        shoulderMotor = new Motor("shoulderMotor", scope(), shoulderConfig);
+        wristMotor = new Motor("wristMotor", scope(), wristConfig);
 
         setCommand(Command.IDLE);
     }
 
     @Override
     public void inputPeriodic() {
-        armDrivingMotor_2.readInputs();
+        shoulderMotor.readInputs();
+        wristMotor.readInputs();
     }
 
     @Override
     public void handle() {
         switch(getCommand()) {
             case DISABLED:
-                armDrivingMotor_2.stop();
+                wristMotor.stop();
+                shoulderMotor.stop();
                 break;
 
             case IDLE:
-                armDrivingMotor_2.setVoltage(IDLE_VOLTS);
+                wristMotor.setVoltage(IDLE_VOLTS);
+                shoulderMotor.setVoltage(IDLE_VOLTS);
                 break;
 
             case HOMING:

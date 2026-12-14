@@ -15,16 +15,18 @@ public class Arm2d {
     private final LoggedMechanism2d mechanism;
     private final LoggedMechanismLigament2d arm;
 
+
+
     public Arm2d(String name, Color8Bit color) {
-        this(name, VISUAL_LENGTH_m, color);
+        this(name, 0.15, color);
     }
 
     public Arm2d(String name, double lengthMeters, Color8Bit color) {
         this.name = name;
-        mechanism = new LoggedMechanism2d(VISUAL_CANVAS_WIDTH_m, VISUAL_CANVAS_HEIGHT_m);
-        LoggedMechanismRoot2d root = mechanism.getRoot("Arm Pivot", VISUAL_PIVOT_X_m, VISUAL_PIVOT_Y_m);
+        mechanism = new LoggedMechanism2d(1, 1);
+        LoggedMechanismRoot2d root = mechanism.getRoot("Arm Pivot", 0.3, 0.3);
         arm = root.append(new LoggedMechanismLigament2d(
-                "Arm", lengthMeters, STOW_ANGLE_deg, VISUAL_LIGAMENT_THICKNESS_px, color));
+                "Arm", lengthMeters, 30, 2, color));
     }
 
     public void setAngle(double angleDegrees) {
